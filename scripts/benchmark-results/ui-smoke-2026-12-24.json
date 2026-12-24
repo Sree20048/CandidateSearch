@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-24",
+  "test": "browser UI smoke check",
+  "temporaryProfiles": 25,
+  "pageSize": 20,
+  "checks": {
+    "login": true,
+    "pagination": {
+      "firstPagePreviousDisabled": true,
+      "nextShowsSecondPage": true,
+      "secondPageRows": 5,
+      "lastPageNextDisabled": true,
+      "previousReturnsToFirstPage": true
+    },
+    "ageAscending": true,
+    "ageFilter": true,
+    "genderFilter": true,
+    "locationFilter": true,
+    "educationFilter": true,
+    "createdDateFilter": true,
+    "lastLoginDateFilter": true,
+    "emptyResultsState": true,
+    "signOut": true
+  },
+  "temporaryDataCleanupVerified": true
+}

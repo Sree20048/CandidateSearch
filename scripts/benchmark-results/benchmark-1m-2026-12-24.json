@@ -1,0 +1,41 @@
+{
+  "batchIds": [
+    {
+      "batchId": "4bf3a0362d9c4a8eb83ef4708bdb6ab0",
+      "tenantId": 1
+    }
+  ],
+  "rowsPerTenant": 1000000,
+  "tenantImports": [
+    {
+      "batchId": "4bf3a0362d9c4a8eb83ef4708bdb6ab0",
+      "tenantId": 1,
+      "rowsRequested": 1000000,
+      "insertOutput": "set_config \r\n------------\r\n 1000000\r\n(1 row)\r\n\r\n set_config \r\n------------\r\n 1\r\n(1 row)\r\n\r\n            set_config            \r\n----------------------------------\r\n 4bf3a0362d9c4a8eb83ef4708bdb6ab0\r\n(1 row)\r\n\r\n set_config \r\n------------\r\n varied\r\n(1 row)\r\n\r\n set_config \r\n------------\r\n Kochi\r\n(1 row)\r\n\r\n set_config \r\n------------\r\n 1000000\r\n(1 row)\r\n\r\n set_config \r\n------------\r\n 1\r\n(1 row)\r\n\r\n            set_config            \r\n----------------------------------\r\n 4bf3a0362d9c4a8eb83ef4708bdb6ab0\r\n(1 row)\r\n\r\n set_config \r\n------------\r\n varied\r\n(1 row)\r\n\r\n set_config \r\n------------\r\n Kochi\r\n(1 row)\r\n\r\nDO\r\nDELETE 0\r\nINSERT 0 1000000",
+      "insertDurationSeconds": 1519,
+      "insertRowsPerSecond": 658
+    }
+  ],
+  "searchConcurrencyPerTenant": 4,
+  "totalSearchConcurrency": 4,
+  "successfulSearchRequests": 43131,
+  "searchRequestsPerSecond": 28.34,
+  "searchAverageLatencyMs": 141.08,
+  "searchP95LatencyMs": 581,
+  "searchErrors": 0,
+  "searchErrorDetails": {
+    "httpStatusCounts": {},
+    "requestErrorTypeCounts": {}
+  },
+  "benchmarkDurationSeconds": 1521.84,
+  "environment": {
+    "os": "Windows_NT 10.0.26300 x64",
+    "cpu": "12th Gen Intel(R) Core(TM) i3-1215U",
+    "logicalCpuCount": 8,
+    "memoryGiB": 7.68,
+    "node": "v24.14.0",
+    "postgresql": "18.7"
+  },
+  "benchmarkData": "removed-after-test",
+  "tenantIsolation": "not tested in this run"
+}

@@ -1,0 +1,53 @@
+{
+  "batchIds": [
+    {
+      "batchId": "969b6ecbda474e4ea336ba1b495515c8",
+      "tenantId": 1
+    },
+    {
+      "batchId": "c0f7e76e543e47e49fe98a7f91ce5143",
+      "tenantId": 2
+    }
+  ],
+  "rowsPerTenant": 500,
+  "tenantImports": [
+    {
+      "batchId": "969b6ecbda474e4ea336ba1b495515c8",
+      "tenantId": 1,
+      "rowsRequested": 500,
+      "insertOutput": "set_config \r\n------------\r\n 500\r\n(1 row)\r\n\r\n set_config \r\n------------\r\n 1\r\n(1 row)\r\n\r\n            set_config            \r\n----------------------------------\r\n 969b6ecbda474e4ea336ba1b495515c8\r\n(1 row)\r\n\r\n set_config \r\n------------\r\n fixed\r\n(1 row)\r\n\r\n              set_config               \r\n---------------------------------------\r\n load-969b6ecbda474e4ea336ba1b495515c8\r\n(1 row)\r\n\r\n set_config \r\n------------\r\n 500\r\n(1 row)\r\n\r\n set_config \r\n------------\r\n 1\r\n(1 row)\r\n\r\n            set_config            \r\n----------------------------------\r\n 969b6ecbda474e4ea336ba1b495515c8\r\n(1 row)\r\n\r\n set_config \r\n------------\r\n fixed\r\n(1 row)\r\n\r\n              set_config               \r\n---------------------------------------\r\n load-969b6ecbda474e4ea336ba1b495515c8\r\n(1 row)\r\n\r\nDO\r\nDELETE 0\r\nINSERT 0 500",
+      "insertDurationSeconds": 1.08,
+      "insertRowsPerSecond": 464
+    },
+    {
+      "batchId": "c0f7e76e543e47e49fe98a7f91ce5143",
+      "tenantId": 2,
+      "rowsRequested": 500,
+      "insertOutput": "set_config \r\n------------\r\n 500\r\n(1 row)\r\n\r\n set_config \r\n------------\r\n 2\r\n(1 row)\r\n\r\n            set_config            \r\n----------------------------------\r\n c0f7e76e543e47e49fe98a7f91ce5143\r\n(1 row)\r\n\r\n set_config \r\n------------\r\n fixed\r\n(1 row)\r\n\r\n              set_config               \r\n---------------------------------------\r\n load-c0f7e76e543e47e49fe98a7f91ce5143\r\n(1 row)\r\n\r\n set_config \r\n------------\r\n 500\r\n(1 row)\r\n\r\n set_config \r\n------------\r\n 2\r\n(1 row)\r\n\r\n            set_config            \r\n----------------------------------\r\n c0f7e76e543e47e49fe98a7f91ce5143\r\n(1 row)\r\n\r\n set_config \r\n------------\r\n fixed\r\n(1 row)\r\n\r\n              set_config               \r\n---------------------------------------\r\n load-c0f7e76e543e47e49fe98a7f91ce5143\r\n(1 row)\r\n\r\nDO\r\nDELETE 0\r\nINSERT 0 500",
+      "insertDurationSeconds": 1.09,
+      "insertRowsPerSecond": 458
+    }
+  ],
+  "searchConcurrencyPerTenant": 2,
+  "totalSearchConcurrency": 4,
+  "successfulSearchRequests": 606,
+  "searchRequestsPerSecond": 549.13,
+  "searchAverageLatencyMs": 6.82,
+  "searchP95LatencyMs": 9.71,
+  "searchErrors": 0,
+  "searchErrorDetails": {
+    "httpStatusCounts": {},
+    "requestErrorTypeCounts": {}
+  },
+  "benchmarkDurationSeconds": 1.1,
+  "environment": {
+    "os": "Windows_NT 10.0.26300 x64",
+    "cpu": "12th Gen Intel(R) Core(TM) i3-1215U",
+    "logicalCpuCount": 8,
+    "memoryGiB": 7.68,
+    "node": "v24.14.0",
+    "postgresql": "18.7"
+  },
+  "benchmarkData": "removed-after-test",
+  "tenantIsolation": "verified by API result counts"
+}

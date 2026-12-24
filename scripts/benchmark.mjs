@@ -46,7 +46,7 @@ const queryScenarios = [
 const latenciesMs = []
 let requestErrors = 0
 const httpStatusErrorCounts = {}
-const fetchErrorTypeCounts = {}
+const requestErrorTypeCounts = {}
 const startedAt = performance.now()
 
 function readIntegerArgument(name, fallback) {
@@ -158,7 +158,7 @@ async function searchWorker(batch) {
     } catch (error) {
       requestErrors++
       const errorType = error instanceof Error ? error.name : typeof error
-      incrementCount(fetchErrorTypeCounts, errorType)
+      incrementCount(requestErrorTypeCounts, errorType)
     }
     scenarioIndex = (scenarioIndex + 1) % queryScenarios.length
   }
@@ -249,7 +249,7 @@ async function main() {
       searchErrors: requestErrors,
       searchErrorDetails: {
         httpStatusCounts: httpStatusErrorCounts,
-        fetchErrorTypeCounts,
+        requestErrorTypeCounts,
       },
       benchmarkDurationSeconds: round(benchmarkSeconds),
       environment: {

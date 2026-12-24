@@ -1,0 +1,7 @@
+﻿BEGIN
+DELETE 2
+UPDATE 2
+INSERT 0 2
+UPDATE 1
+COMMIT
+PASS: two JWT tenant claims returned only their own candidate, even with a conflicting tenantId query parameter.
