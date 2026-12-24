@@ -246,6 +246,7 @@ Benchmark testing was performed to evaluate the database-related operations and 
 
 - Initial benchmark execution reported 8 errors.
 - The cause remains unknown; these errors were not reproduced in the diagnostic rerun.
+- The initial run did not preserve per-status or request-error-type counts, so the original failures cannot be classified retrospectively.
 
 ### Subsequent Benchmark
 
@@ -272,6 +273,7 @@ The largest dataset tested was 1 million candidates. The optional 10-million-rec
 ### Benchmark Limitations
 
 - The cause of the initial 8 errors is unknown because the errors did not recur.
+- The benchmark script now records HTTP status and request-error-type counts to help classify any future reproduction.
 - The optional 10M record test was not performed.
 
 ## 7. Multi-Tenancy
@@ -387,7 +389,28 @@ Verify:
 - Successful script execution.
 - Correct insertion and cleanup of test records.
 
-### 8.7 Troubleshooting
+### 8.7 Run Regression Tests
+
+From the repository root, run the API regression suite:
+
+```powershell
+dotnet test CandidateSearch.API.Tests\CandidateSearch.API.Tests.csproj
+```
+
+The API tests run with an isolated EF Core in-memory database; they do not require PostgreSQL.
+Close a running API process before building tests on Windows if its executable is locked.
+
+Run the frontend regression tests and checks:
+
+```powershell
+cd CandidateSearch.Web
+npm ci
+npm test
+npm run lint
+npm run build
+```
+
+### 8.8 Troubleshooting
 
 | Issue | Recommended investigation |
 |---|---|
@@ -428,8 +451,8 @@ The following items remain:
 1. The root cause of the original 8 benchmark errors is still unknown; a diagnostic rerun had 0 errors.
 2. The optional 10-million-record benchmark was not performed.
 3. Tenant registration uses a configured default tenant; there is no user-facing tenant provisioning or tenant-selection flow.
-4. Add automated API and frontend regression tests, including combined filters and JWT failure cases.
-5. Keep incremental Git commits for development changes; the current repository has one initial commit, and the latest changes are not committed.
+4. Expand automated coverage for provider-specific PostgreSQL behavior, additional JWT failures, and edge cases. Current tests use an isolated EF Core in-memory database for the API and cover the frontend API client and search screen.
+5. Continue making incremental Git commits as development proceeds.
 
 ## 12. Repository
 
