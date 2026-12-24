@@ -1,0 +1,6 @@
+{
+  "recommendations": [
+    "ms-ossdata.vscode-pgsql",
+    "uniquevision.vscode-plpgsql-lsp"
+  ]
+}
