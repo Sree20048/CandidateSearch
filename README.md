@@ -334,51 +334,30 @@ dotnet user-secrets set "Jwt:Key" "<base64-encoded-random-key-of-at-least-32-byt
 
 ### 8.4 Run the Backend
 
-From the project root:
+The following commands assume a new PowerShell terminal starts in `C:\Users\sreej\Downloads\Test`.
 
-```bash
-dotnet restore CandidateSearch.slnx
+```powershell
+cd .\CandidateSearch
+dotnet restore .\CandidateSearch.slnx
+dotnet ef database update --project .\CandidateSearch.API
+dotnet build .\CandidateSearch.slnx
+dotnet run --project .\CandidateSearch.API --urls "http://localhost:5275"
 ```
 
-Apply the database migrations:
-
-```bash
-dotnet ef database update --project CandidateSearch.API
-```
-
-Build the solution:
-
-```bash
-dotnet build CandidateSearch.slnx
-```
-
-Run the API:
-
-```bash
-dotnet run --project CandidateSearch.API
-```
+Leave this terminal open while using the application. If port 5275 is already in use, the API is already running; do not start a second instance.
 
 ### 8.5 Run the Frontend
 
-Open another terminal:
+Open a second PowerShell terminal, starting in `C:\Users\sreej\Downloads\Test`, and run:
 
-```bash
-cd CandidateSearch.Web
-```
-
-Install dependencies:
-
-```bash
+```powershell
+cd .\CandidateSearch\CandidateSearch.Web
 npm install
+$env:VITE_API_BASE_URL = "http://localhost:5275"
+npm run dev -- --port 5173 --strictPort
 ```
 
-Start the development server:
-
-```bash
-npm run dev
-```
-
-*Use the actual scripts defined in package.json if they differ.*
+Open `http://localhost:5173`. Keep both terminals open while using the application. If port 5173 is already in use, use the existing frontend instance; do not switch to another port because the API CORS policy allows `localhost:5173`.
 
 ### 8.6 Database Script Execution
 
