@@ -704,7 +704,7 @@ Git and GitHub are used to maintain source code and provide repository-based pro
 
 ## 10. Development Time
 
-Actual development time: **1 day**.
+Actual time spent on development: **1 day**.
 
 With more time, I would investigate the unreproduced initial benchmark errors and
 add PostgreSQL-backed integration coverage. I would then consider the optional
