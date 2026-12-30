@@ -118,6 +118,7 @@ cd CandidateSearch
 ### Quick command summary
 
 Run all commands from the repository root unless a command explicitly changes directory.
+If a new terminal opens at the workspace parent (`...\New project`), first run `cd .\CandidateSearch` in that terminal. Skip this step if the prompt is already in the `CandidateSearch` repository root.
 
 #### Terminal 1 - Backend
 
