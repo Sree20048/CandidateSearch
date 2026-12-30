@@ -1,762 +1,441 @@
 # CandidateSearch
 
-## 1. Project Overview
+CandidateSearch is a full-stack candidate discovery application built with ASP.NET Core, React, TypeScript, Entity Framework Core, and PostgreSQL.
 
-CandidateSearch is a full-stack candidate search application developed as part of a Machine Test Engineering Assessment.
+It supports JWT authentication, tenant-scoped candidate searches, combined database-side filtering, sorting, pagination, and a responsive search interface.
 
-The application provides a platform for searching and filtering candidate profiles using multiple criteria. It consists of an ASP.NET Core Web API, a React-based frontend, and a PostgreSQL database.
+## Features
 
-The primary objective is to implement secure authentication, efficient database-level searching, flexible filtering, sorting, pagination, multi-tenant data isolation, and a user-friendly interface.
+- User registration and login
+- Password hashing with ASP.NET Core Identity
+- JWT authentication with issuer, audience, signing-key, and expiry validation
+- Protected candidate search endpoints
+- Tenant isolation based on JWT claims
+- Age, gender, location, education, and date-range filters
+- Sorting by age, created date, or last login date
+- Pagination with 1-100 results per page
+- React login, registration, search, loading, error, and pagination states
+- EF Core migrations and PostgreSQL integration
 
-## 2. Technology Stack
-
-| Component | Technology |
-|---|---|
-| Backend | ASP.NET Core Web API |
-| Programming Language | C# |
-| Frontend | React |
-| Frontend Language | TypeScript |
-| Database | PostgreSQL |
-| Database Query Language | SQL |
-| ORM | Entity Framework Core |
-| Authentication | JWT |
-| Version Control | Git |
-| Repository Hosting | GitHub |
-
-## 3. Project Structure
+## Project structure
 
 ```text
 CandidateSearch/
-│
-├── CandidateSearch.API/
-│   ├── Controllers/
-│   ├── Models/
-│   ├── Data/
-│   ├── Migrations/
-│   ├── Properties/
-│   ├── Program.cs
-│   └── CandidateSearch.API.csproj
-│
-├── CandidateSearch.API.Tests/
-│   └── CandidatesApiTests.cs
-│
-├── CandidateSearch.Web/
-│   ├── src/
-│   └── package.json
-│
-├── scripts/
-│   ├── benchmark.mjs
-│   ├── seed-benchmark-candidates.sql
-│   ├── seed-demo-candidates.ps1
-│   ├── remove-benchmark-batch.sql
-│   ├── verify-tenant-isolation.ps1
-│   ├── verify-concurrent-tenant-imports.ps1
-│   └── benchmark-results/
-│
-├── .gitignore
+├── CandidateSearch.API/           # ASP.NET Core Web API
+│   ├── Controllers/               # Authentication and candidate endpoints
+│   ├── Data/                      # EF Core DbContext
+│   ├── Models/                    # User, tenant, and candidate entities
+│   └── Migrations/                # Database migrations
+├── CandidateSearch.API.Tests/     # ASP.NET Core API integration tests
+├── CandidateSearch.Web/           # React and TypeScript frontend
+├── scripts/                       # Seeding and verification scripts
+│   └── benchmark-results/         # Recorded benchmark evidence
 ├── CandidateSearch.slnx
-├── README.md
-└── .vscode/
+└── README.md
 ```
 
-## 4. Core Features
+## Technology stack
 
-### 4.1 User Registration and Login
-
-The application includes user registration and login functionality.
-
-Implemented behavior:
-
-- User registration using email and password.
-- Email uniqueness validation.
-- Secure password hashing.
-- Login credential validation.
-- JWT token generation after successful authentication.
-- Login failure handling.
-
-### 4.2 JWT Authentication and Authorization
-
-JWT (JSON Web Token) is used as the authentication mechanism required by the assessment.
-
-Implemented security behavior:
-
-- Bearer token authentication.
-- Token signature validation.
-- Token expiration validation.
-- Issuer and audience validation.
-- Protected candidate endpoints.
-- Unauthorized access handling.
-- User identification through JWT claims.
-
-Example authorization header:
-
-```http
-Authorization: Bearer <JWT_TOKEN>
-```
-
-**Implementation and verification:**
-
-The API validates the JWT signature, issuer, audience, and expiration. Candidate search requires authentication.
-
-Automated API tests cover registration, login, search filtering and tenant scoping, invalid pagination, and authentication requirements. The API regression suite currently has 4 tests.
-
-### 4.3 Candidate Search
-
-The candidate search functionality retrieves candidate profiles through the API.
-
-Example:
-
-```http
-GET /api/candidates/search?page=1&pageSize=20
-```
-
-The logged-in candidate is excluded from their own search results.
-
-Candidate search is scoped to the authenticated user's tenant.
-
-### 4.4 Search Filters
-
-The application supports the following assessment search criteria.
-
-**Age Filter**
-
-```http
-GET /api/candidates/search?minAge=25&maxAge=32
-```
-
-**Gender Filter**
-
-```http
-GET /api/candidates/search?gender=Female
-```
-
-**Location Filter**
-
-```http
-GET /api/candidates/search?location=Kochi
-```
-
-**Education Multi-Select Filter**
-
-```http
-GET /api/candidates/search?education=B.Tech,M.Tech,MBA
-```
-
-**Created Date Filter**
-
-```http
-GET /api/candidates/search?createdFrom=2026-09-01&createdTo=2026-09-22
-```
-
-**Last Login Date Filter**
-
-```http
-GET /api/candidates/search?lastLoginFrom=2026-09-01&lastLoginTo=2026-09-22
-```
-
-Optional filters can be combined when multiple criteria are supplied.
-
-**Last Login null handling:**
-
-- When a last-login date filter is supplied, candidates with `lastLoginAt = null` are excluded.
-- When no last-login date filter is supplied, candidates with a null last-login value remain eligible for the search.
-- When sorting by last login date, null values are placed last.
-
-### 4.5 Sorting
-
-Candidate records can be sorted based on supported fields.
-
-Supported assessment sorting fields:
-
-- Age
-- Created Date
-- Last Login Date
-
-Example:
-
-```http
-GET /api/candidates/search?sortBy=lastLoginAt&sortOrder=desc
-```
-
-Default sorting:
-
-```text
-sortBy = createdAt
-sortOrder = desc
-```
-
-Both ascending and descending sorting are supported for the implemented sorting fields.
-
-### 4.6 Pagination
-
-Pagination is used to retrieve candidate records in manageable pages.
-
-Example:
-
-```http
-GET /api/candidates/search?page=1&pageSize=20
-```
-
-Example response structure:
-
-```json
-{
-&#x20; "page": 1,
-&#x20; "pageSize": 20,
-&#x20; "totalCount": 100,
-&#x20; "items": []
-}
-```
-
-Pagination controls provide:
-
-- Previous page navigation.
-- Next page navigation.
-- Disabling Previous on the first page.
-- Disabling Next on the last page.
-- Display of paginated candidate results.
-
-### 4.7 Frontend Functionality
-
-The frontend provides the user interface for interacting with the candidate search API.
-
-Implemented screens and controls:
-
-- Login screen.
-- Candidate search screen.
-- Age range selection.
-- Gender selection.
-- Location search.
-- Education multi-select.
-- Created date range.
-- Last login date range.
-- Sorting controls.
-- Search and Reset buttons.
-- Candidate results table.
-- Pagination controls.
-- Loading and error states.
-- Empty search result handling.
-
-### 4.8 API Error Handling
-
-The frontend handles:
-
-- Loading states.
-- API errors.
-- Network failures.
-- Unauthorized responses (401).
-- Empty search results.
-- Invalid or expired JWT tokens.
-
-## 5. Database Integration
-
-PostgreSQL is used as the application's relational database.
-
-Database responsibilities include:
-
-- Storing candidate information.
-- Maintaining user information.
-- Maintaining tenant information.
-- Supporting candidate search operations.
-- Applying search filters.
-- Sorting candidate records.
-- Pagination and record counting.
-- Maintaining tenant-specific candidate data.
-
-Entity Framework Core is used for database access and migrations.
-
-Search filtering, sorting, and pagination are performed through database queries rather than retrieving the entire candidate dataset into application memory.
-
-Database scripts are maintained in the `scripts/` directory.
-
-SQL scripts were tested against the local PostgreSQL database. Temporary test records were inserted successfully and removed during cleanup.
-
-## 6. Performance and Benchmark Testing
-
-Benchmark testing was performed to evaluate database-related operations, search performance, concurrent requests, and error handling.
-
-### 6.1 Test Environment
-
-The benchmark environment included:
-
-| Component | Configuration |
+| Area | Technology |
 |---|---|
-| Operating System | Windows 11 Home Single Language, 64-bit |
-| Processor | 12th Gen Intel Core i3-1215U |
-| Visible RAM | 7.68 GiB |
-| Storage | Samsung NVMe SSD, 512 GB |
-| Database | PostgreSQL 18.7 |
-| Backend | ASP.NET Core Web API |
-| Benchmark Script | Node.js |
+| Backend | ASP.NET Core Web API, C# |
+| Frontend | React 19, TypeScript, Vite |
+| Database | PostgreSQL |
+| Data access | Entity Framework Core 11 / Npgsql |
+| Authentication | JWT Bearer |
+| Backend tests | xUnit, ASP.NET Core Test Host |
+| Frontend tests | Vitest, Testing Library |
 
-### 6.2 Initial Benchmark
+## Prerequisites
 
-- Initial benchmark execution reported 8 errors.
-- The cause remains unknown.
-- These errors were not reproduced in the subsequent diagnostic rerun.
-- The initial run did not preserve per-status or request-error-type counts, so the original failures cannot be classified retrospectively.
+- .NET 11 SDK
+- Node.js and npm
+- PostgreSQL
+- EF Core CLI:
 
-### 6.3 Subsequent 1-Million-Record Benchmark
+  ```powershell
+  dotnet tool install --global dotnet-ef --version 11.0.1
+  ```
 
-The diagnostic benchmark tested a dataset containing 1,000,000 candidate records.
+Optional:
 
-**Data import results:**
+- `psql` for the supplied PostgreSQL scripts
+- Visual Studio Code
 
-| Metric | Result |
-|---|---:|
-| Records imported | 1,000,000 |
-| Import duration | 1,519 seconds |
-| Import rate | Approximately 658 rows/second |
+## Configuration
 
-**Search performance results:**
+Run the following commands from the repository root.
 
-| Metric | Result |
-|---|---:|
-| Successful search requests | 43,131 |
-| Throughput | 28.34 requests/second |
-| Average latency | 141.08 ms |
-| p95 latency | 581 ms |
-| Errors | 0 |
+### 1. Configure PostgreSQL
 
-### 6.4 Tenant Concurrency and UI Checks
+The API uses `ConnectionStrings:DefaultConnection`.
 
-A concurrent tenant test was performed using two tenants with 500 imported candidate records each.
-
-| Metric | Result |
-|---|---:|
-| Tenants tested | 2 |
-| Records per tenant | 500 |
-| Successful searches | 606 |
-| Throughput | 549.13 requests/second |
-| Average latency | 6.82 ms |
-| p95 latency | 9.71 ms |
-| Errors | 0 |
-
-**Tenant isolation verification:**
-
-- A tenant's search returned only its own candidate records.
-- A conflicting `tenantId` query parameter did not allow access to another tenant's records.
-- The tenant isolation check passed.
-
-**Browser smoke testing:**
-
-The following operations were tested:
-
-- Login and logout.
-- Pagination boundaries and navigation.
-- Age sorting.
-- Age filtering.
-- Gender filtering.
-- Location filtering.
-- Education filtering.
-- Date filtering.
-- Empty search results using 25 temporary profiles.
-
-### 6.5 Benchmark Evidence
-
-The following evidence files are maintained in the repository:
-
-- [1M benchmark results](./scripts/benchmark-results/benchmark-1m-2026-12-24.json)
-- [Tenant concurrency results](./scripts/benchmark-results/tenant-concurrent-2026-12-24.json)
-- [Tenant isolation check](./scripts/benchmark-results/tenant-isolation-2026-12-24.log)
-- [UI smoke-check results](./scripts/benchmark-results/ui-smoke-2026-12-24.json)
-
-### 6.6 Benchmark Scope
-
-The 1-million-record benchmark is the selected performance test for this
-submission. A 10-million-record benchmark was not run and is not planned.
-
-### 6.7 Benchmark Limitations
-
-- The cause of the initial 8 benchmark errors remains unknown.
-- The diagnostic 1M rerun completed with 0 errors.
-- The benchmark script was updated to record HTTP status and request-error-type counts to help classify future failures.
-
-## 7. Multi-Tenancy
-
-Multi-tenancy is an assessment requirement intended to ensure that multiple organizations can use the application independently.
-
-### 7.1 Requirements
-
-- Support at least two tenants.
-- Associate users with their respective tenants.
-- Associate candidate records with tenants.
-- Restrict candidate searches to the authenticated user's tenant.
-- Prevent cross-tenant data access.
-- Verify isolation during concurrent imports.
-
-### 7.2 Implementation
-
-Users and candidates carry tenant IDs.
-
-Candidate search operations are scoped using the tenant identity obtained from the authenticated user rather than trusting a tenant ID supplied by the client.
-
-This prevents a user from accessing another tenant's candidate records by changing a request parameter.
-
-### 7.3 Verification
-
-The following checks were performed:
-
-- Two tenants were used for concurrent import and search testing.
-- Each tenant imported its own candidate records.
-- Search results were checked for tenant-specific isolation.
-- A conflicting `tenantId` query parameter was tested.
-- The concurrent tenant import/search check completed with 0 errors.
-
-The corresponding evidence files are linked in Section 6.5.
-
-### 7.4 Current Limitation
-
-Registration currently assigns the configured default tenant.
-
-A user-facing tenant provisioning or tenant-selection workflow is not implemented.
-
-## 8. Operational Runbook
-
-This section explains how to configure, run, test, and verify the application.
-
-### 8.1 Prerequisites
-
-Install the following development tools:
-
-- .NET 11 SDK (the projects target `net11.0`).
-- Node.js and npm.
-- PostgreSQL.
-- The `dotnet-ef` command-line tool, version 11.0.1 or compatible.
-- PostgreSQL command-line tools (`psql`) if using the demo seed script.
-- Visual Studio Code.
-- Git.
-
-### 8.2 Clone the Repository
-
-```bash
-git clone https://github.com/Sree20048/CandidateSearch.git
+```powershell
+dotnet user-secrets set `
+  "ConnectionStrings:DefaultConnection" `
+  "Host=localhost;Port=5432;Database=candidate_search_db;Username=postgres;Password=<password>" `
+  --project CandidateSearch.API
 ```
 
-Navigate into the project:
+Create the database in PostgreSQL before applying migrations. .NET EF Core migrations create the schema, not the PostgreSQL database itself.
 
-```bash
+```powershell
+psql -h localhost -p 5432 -U postgres -d postgres -c "CREATE DATABASE candidate_search_db;"
+```
+
+### 2. Configure JWT settings
+
+```powershell
+dotnet user-secrets set "Jwt:Issuer" "CandidateSearch.API" --project CandidateSearch.API
+dotnet user-secrets set "Jwt:Audience" "CandidateSearch.Client" --project CandidateSearch.API
+```
+
+Generate and configure a Base64-encoded signing key with at least 32 decoded bytes:
+
+```powershell
+$bytes = New-Object byte[] 32
+[Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
+[Convert]::ToBase64String($bytes)
+```
+
+Save the generated value as a secret:
+
+```powershell
+dotnet user-secrets set "Jwt:Key" "<base64-key>" --project CandidateSearch.API
+```
+
+`Jwt:Key` must remain outside source control. The other application settings are available in [appsettings.json](CandidateSearch.API/appsettings.json).
+
+## Run locally
+
+### Clone the repository
+
+```powershell
+git clone https://github.com/Sree20048/CandidateSearch.git
 cd CandidateSearch
 ```
 
-### 8.3 Database Configuration
+### Quick command summary
 
-1. Start PostgreSQL.
-2. Create the required database.
-3. Configure the database connection string.
-4. Configure JWT issuer, audience, and signing key.
-5. Apply Entity Framework Core migrations.
-6. Verify database connectivity.
+Run all commands from the repository root unless a command explicitly changes directory.
 
-The application uses the following configuration keys:
-
-```text
-ConnectionStrings:DefaultConnection
-Jwt:Issuer
-Jwt:Audience
-Jwt:Key
-```
-
-Keep database passwords and JWT signing secrets outside source control.
-
-For local development, .NET user secrets can be configured from the repository root.
-The API project already defines a User Secrets ID. Replace the placeholders below
-with values for your local PostgreSQL instance; the JWT key must be Base64-encoded
-and decode to at least 32 bytes.
-
-Example:
+#### Terminal 1 - Backend
 
 ```powershell
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=<your-database>;Username=postgres;Password=<your-password>" --project CandidateSearch.API
-
-dotnet user-secrets set "Jwt:Issuer" "CandidateSearch.API" --project CandidateSearch.API
-
-dotnet user-secrets set "Jwt:Audience" "CandidateSearch.Client" --project CandidateSearch.API
-
-dotnet user-secrets set "Jwt:Key" "<base64-encoded-random-key-of-at-least-32-bytes>" --project CandidateSearch.API
-```
-
-The JWT key must be Base64-encoded and decode to at least 32 bytes.
-
-Do not commit actual credentials or signing keys.
-
-Install the EF Core command-line tool if it is not already available:
-
-```powershell
-dotnet tool install --global dotnet-ef --version 11.0.1
-```
-
-### 8.4 Run the Backend
-
-Open a PowerShell terminal in the directory containing the `CandidateSearch` folder.
-
-Run:
-
-```powershell
-cd .\CandidateSearch
-
 dotnet restore .\CandidateSearch.slnx
-
 dotnet ef database update --project .\CandidateSearch.API
-
-dotnet build .\CandidateSearch.slnx
-
 dotnet run --project .\CandidateSearch.API --urls "http://localhost:5275"
 ```
 
-The backend runs at:
+Keep Terminal 1 open while the API is running.
 
-```text
-http://localhost:5275
-```
+#### Terminal 2 - Frontend
 
-Leave this terminal open while using the application.
-
-If port 5275 is already in use, check whether the API is already running before starting another instance.
-
-### 8.5 Run the Frontend
-
-Open a second PowerShell terminal in the directory containing the `CandidateSearch` folder.
-
-Run:
+Open another terminal at the repository root:
 
 ```powershell
-cd .\CandidateSearch\CandidateSearch.Web
-
+cd .\CandidateSearch.Web
 npm install
-
 $env:VITE_API_BASE_URL = "http://localhost:5275"
-
 npm run dev -- --port 5173 --strictPort
 ```
 
-Open the frontend in a browser:
+Keep Terminal 2 open and browse to `http://localhost:5173`.
 
-```text
-http://localhost:5173
+#### Terminal 3 - Tests
+
+Open a third terminal at the repository root.
+
+Set the PostgreSQL test connection and run the complete backend suite:
+
+```powershell
+$env:CANDIDATESEARCH_TEST_POSTGRES_CONNECTION = "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=<password>"
+dotnet test .\CandidateSearch.API.Tests\CandidateSearch.API.Tests.csproj
 ```
 
-Keep both the backend and frontend terminals open while using the application.
+Run the frontend checks:
 
-The API CORS configuration allows the frontend origin at `localhost:5173`.
-
-### 8.6 Database Script Execution
-
-Database scripts are maintained in:
-
-```text
-CandidateSearch/scripts/
+```powershell
+cd .\CandidateSearch.Web
+npm ci
+npm test
+npm run lint
+npm run build
 ```
 
-Available scripts include:
+The API runs at `http://localhost:5275`; Development exposes the OpenAPI document at `/openapi/v1.json`. Stop the API and frontend with `Ctrl+C` in their respective terminals.
+
+## API
+
+### Authentication
+
+Register a user:
+
+```http
+POST /api/auth/register
+Content-Type: application/json
+
+{
+  "email": "candidate@example.com",
+  "password": "StrongPassword123!"
+}
+```
+
+Passwords must contain at least 12 characters, including uppercase, lowercase, numeric, and symbol characters.
+
+Registration validates required fields, email format, email length, and password strength. Invalid requests return structured `400 Bad Request` validation details. Duplicate email addresses return `409 Conflict` and do not create another account.
+
+Log in:
+
+```http
+POST /api/auth/login
+Content-Type: application/json
+
+{
+  "email": "candidate@example.com",
+  "password": "StrongPassword123!"
+}
+```
+
+Failed login attempts return a generic `401 Unauthorized` response without revealing whether the email or password was incorrect. A successful login updates the candidate's last-login timestamp.
+
+The login response contains a JWT and `expiresIn` in seconds. `expiresIn` matches the interval between the token's `nbf` and `exp` claims; a backend test verifies this. JWT validation checks issuer, audience, signing key, and lifetime, with a configured 30-second clock skew. Send the token to protected endpoints as:
+
+```http
+Authorization: Bearer <token>
+```
+
+### Candidate search
+
+```http
+GET /api/candidates/search?page=1&pageSize=20&gender=Female&location=Kochi
+Authorization: Bearer <token>
+```
+
+Supported query parameters:
+
+| Parameter | Description |
+|---|---|
+| `page` | Page number; default `1` |
+| `pageSize` | Page size; `1`-`100`; default `20` |
+| `minAge` | Minimum age, inclusive |
+| `maxAge` | Maximum age, inclusive |
+| `gender` | Exact gender match |
+| `location` | Exact location match |
+| `education` | Comma-separated exact education values |
+| `createdFrom` | Inclusive UTC date boundary |
+| `createdTo` | Inclusive UTC date boundary |
+| `lastLoginFrom` | Inclusive UTC date boundary |
+| `lastLoginTo` | Inclusive UTC date boundary |
+| `sortBy` | `createdAt`, `lastLoginAt`, or `age` |
+| `sortOrder` | `asc` or `desc` |
+
+Example with combined filters:
+
+```http
+GET /api/candidates/search?page=1&pageSize=20&minAge=25&maxAge=32&gender=Female&location=Kochi&education=B.Tech,M.Tech,MBA&createdFrom=2026-09-01&createdTo=2026-09-22&sortBy=age&sortOrder=asc
+Authorization: Bearer <token>
+```
+
+The logged-in candidate is excluded from search results. Every search is scoped by the `tenant_id` claim in the JWT, not by a client-supplied tenant parameter.
+
+By default, results are sorted by `createdAt` in descending order when `sortBy` and `sortOrder` are omitted.
+
+Education values are parsed from the comma-separated query parameter and applied using EF Core `Contains`, which the PostgreSQL provider translates into a database-side SQL filter rather than evaluating candidate rows in application memory.
+
+Example response:
+
+```json
+{
+  "page": 1,
+  "pageSize": 20,
+  "totalCount": 100,
+  "items": []
+}
+```
+
+## Tenant behavior
+
+Candidate and user records are associated with a tenant. Registration assigns users to the tenant configured by `Tenancy:DefaultTenantId`, which defaults to tenant ID `1`.
+
+The migrations create two active tenants:
+
+- Tenant `1`: `Default`
+- Tenant `2`: `Tenant Two`
+
+Registration requires the configured tenant to exist and be active. There is currently no user-facing tenant creation or tenant-selection workflow.
+
+## Database scripts
+
+Database and verification scripts are under [scripts/](scripts/).
 
 | Script | Purpose |
 |---|---|
-| `seed-demo-candidates.ps1` | Demo candidate seeding workflow |
-| `seed-benchmark-candidates.sql` | Benchmark candidate data |
-| `remove-benchmark-batch.sql` | Benchmark data cleanup |
-| `verify-tenant-isolation.ps1` | Tenant isolation verification |
-| `verify-concurrent-tenant-imports.ps1` | Concurrent tenant import verification |
-| `benchmark.mjs` | Benchmark execution script |
+| `seed-demo-candidates.ps1` | Seed demo profiles into tenant `1` |
+| `seed-benchmark-candidates.sql` | Insert benchmark records |
+| `remove-benchmark-batch.sql` | Remove benchmark records |
+| `verify-tenant-isolation.ps1` | Verify cross-tenant isolation |
+| `verify-concurrent-tenant-imports.ps1` | Test concurrent tenant imports |
+| `benchmark.mjs` | Run HTTP benchmark checks |
 
-Use the appropriate script for the intended operation and the configured PostgreSQL connection.
+Review scripts before running them against data that must be preserved. SQL scripts that use psql variables should be run through psql or the supplied PowerShell workflows.
 
-**Important:** Some SQL scripts use `psql`-specific variables. They should be executed using the intended PostgreSQL command-line workflow rather than pasted directly into a generic SQL editor.
-
-The migrations create two active tenants (`Default` and `Tenant Two`); they do not
-create candidate profiles. Demo candidate data is optional. With PostgreSQL
-configured, the API running locally, and `psql` on `PATH`, run the demo seeding
-workflow from the repository root:
+To seed demo candidates with PostgreSQL and `psql` configured:
 
 ```powershell
 .\scripts\seed-demo-candidates.ps1
 ```
 
-The script uses the API's `ConnectionStrings:DefaultConnection` User Secret and
-populates demo profiles in tenant 1. Review the script before running it against
-any database containing data you need to preserve.
-
-After seeding or cleanup, verify:
-
-- Successful database connection.
-- Successful script execution.
-- Correct insertion of test records.
-- Correct tenant association.
-- Correct cleanup of temporary records.
-
-### 8.7 Run Regression Tests
-
-**Backend API tests**
-
-From the repository root:
+Verify tenant isolation with the API running:
 
 ```powershell
+.\scripts\verify-tenant-isolation.ps1
+```
+
+Verify concurrent tenant imports with the API running:
+
+```powershell
+.\scripts\verify-concurrent-tenant-imports.ps1
+```
+
+Reproduce the recorded 1-million-record benchmark settings with Node.js. Start the API first and provide a valid tenant-one JWT and PostgreSQL credentials:
+
+```powershell
+$env:CANDIDATE_API_URL = "http://localhost:5275"
+$env:CANDIDATE_JWT = "<tenant-one-jwt>"
+$env:PGHOST = "localhost"
+$env:PGPORT = "5432"
+$env:PGUSER = "postgres"
+$env:PGDATABASE = "candidate_search_db"
+$env:PGPASSWORD = "<password>"
+
+node .\scripts\benchmark.mjs --rows 1000000 --concurrency 4
+```
+
+`--concurrency` sets the number of concurrent search workers per tenant; it does not set the number of insert workers. For the one-tenant benchmark, one database insert process runs while four search workers issue requests. With `--two-tenant-import`, the script starts one insert process per tenant concurrently, and the search-worker count applies to each tenant. The recorded benchmark used one tenant and four search workers.
+
+## Tests
+
+### Backend
+
+The API test project contains both EF Core in-memory tests and an isolated PostgreSQL integration test:
+
+The test creates and migrates an isolated database, then removes it after the run. Set `CANDIDATESEARCH_TEST_POSTGRES_CONNECTION` to a PostgreSQL server connection string:
+
+```powershell
+$env:CANDIDATESEARCH_TEST_POSTGRES_CONNECTION = "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=<password>"
 dotnet test .\CandidateSearch.API.Tests\CandidateSearch.API.Tests.csproj
 ```
 
-The API regression tests use an isolated EF Core in-memory database and do not require a PostgreSQL connection.
+The suite contains 5 tests covering registration/login, combined search behavior and tenant scoping, invalid pagination, authentication requirements, and real PostgreSQL filtering and tenant isolation.
 
-Verified on 2026-12-28:
+Verified with PostgreSQL: 5 passed, 0 failed, 0 skipped.
 
-```text
-Passed: 4
-Failed: 0
-```
-
-**Frontend tests and checks**
-
-From the repository root:
+### Frontend
 
 ```powershell
 cd .\CandidateSearch.Web
-
 npm ci
-
 npm test
-
 npm run lint
-
 npm run build
 ```
 
-Verified on 2026-12-28:
+The frontend suite contains 5 tests covering search request construction, unauthorized handling, network errors, sort controls, and pagination behavior.
 
-- Frontend tests: 5 passed.
-- Lint: passed.
-- Production build: passed.
+## Verification and benchmark evidence
 
-PostgreSQL-specific integration testing remains an area for additional verification. Passing in-memory API tests does not replace provider-specific PostgreSQL integration tests.
+Recorded evidence is stored in [scripts/benchmark-results/](scripts/benchmark-results/):
 
-### 8.8 Troubleshooting
+- [benchmark-1m-2026-12-24.json](scripts/benchmark-results/benchmark-1m-2026-12-24.json)
+- [tenant-concurrent-2026-12-24.json](scripts/benchmark-results/tenant-concurrent-2026-12-24.json)
+- [tenant-isolation-2026-12-24.log](scripts/benchmark-results/tenant-isolation-2026-12-24.log)
+- [ui-smoke-2026-12-24.json](scripts/benchmark-results/ui-smoke-2026-12-24.json)
 
-| Issue | Recommended investigation |
+Key results from the recorded runs:
+
+- 1-million-record import completed at approximately 658 rows/second.
+- The 1-million-record diagnostic search run completed 43,131 successful requests with 0 errors and 28.34 requests/second.
+- Average search latency was 141.08 ms; p95 latency was 581 ms.
+- Searches ran concurrently with the database insert for the 1-million-record run; the benchmark reported an import duration of 1,519 seconds (about 658 rows/second).
+- Concurrent tenant verification used 500 records for each of two tenants and completed 606 searches with 0 errors.
+- Tenant isolation checks confirmed that cross-tenant and conflicting tenant parameters did not expose another tenant's records.
+- Browser smoke checks covered login/logout, pagination, sorting, filters, and empty results.
+
+Benchmark environment for the 1-million-record run:
+
+| Component | Recorded environment |
 |---|---|
-| Database connection failure | Verify PostgreSQL service, host, port, database and credentials. |
-| API startup failure | Check the installed .NET SDK and application configuration. |
-| Frontend startup failure | Verify Node.js, npm and frontend dependencies. |
-| JWT authorization failure | Check token validity, issuer, audience and signing-key configuration. |
-| Search returns no records | Verify filters, tenant association and database records. |
-| Pagination issues | Check page and pageSize values and the total result count. |
-| Port already in use | Check whether an existing API or frontend process is running. |
-| Benchmark errors | Inspect benchmark JSON evidence, request status counts and database state. |
-| SQL variable syntax errors | Run psql-specific scripts through the intended psql workflow. |
+| Operating system | Windows 11 Home Single Language, 64-bit (build 26300) |
+| CPU | 12th Gen Intel Core i3-1215U, 8 logical CPUs |
+| Memory | 7.68 GiB visible RAM |
+| Storage | Samsung 512 GB NVMe SSD |
+| PostgreSQL | 18.7 |
+| Node.js | v24.14.0 |
 
-## Submission Status and Assumptions
+The initial benchmark run reported 8 errors, but its diagnostic rerun completed with 0 search errors. The original run did not preserve enough error-type evidence to establish a definitive root cause. The benchmark script now records HTTP status and request-error-type counts for future runs.
 
-### Completion status
+## Submission status
 
-| Area | Status | Notes |
+| Review item | Status | Details |
 |---|---|---|
-| Candidate search API and React frontend | Completed | Authentication, search filters, sorting, pagination, and the search UI are implemented. |
-| Tenant isolation | Completed with a limitation | Search is scoped to the authenticated tenant; registration uses the configured default tenant and there is no tenant provisioning/selection flow. |
-| Automated checks | Partially completed | The recorded API and frontend checks are listed in Section 8.7. API tests use EF Core InMemory; PostgreSQL-specific integration tests are still needed. |
-| Performance verification | Completed at the selected scale | The 1-million-record benchmark and tenant checks are recorded above. The initial benchmark's 8 errors were not reproduced in the diagnostic rerun; their root cause remains unknown. No 10-million-record run is planned. |
-| OpenAPI | Completed, basic | Development exposes the generated document at `/openapi/v1.json`; a Swagger UI is not configured. |
-| Search query tests | Partially completed | The API tests cover combined filters, sorting, pagination, and tenant scoping, but do not exhaustively cover query edge cases. |
-| Docker Compose, refresh tokens, debounced search, and URL-synced filters | Not attempted | These optional bonus features are not present. |
+| Benchmark error investigation | Partially investigated | Diagnostic rerun completed with zero search errors. The original errors' root cause remains undetermined because sufficient error evidence was not recorded. |
+| PostgreSQL integration tests | Completed | A real PostgreSQL test factory creates an isolated database, applies migrations, executes combined search and tenant-claim behavior, then removes the test database. |
+| README setup and assumptions | Satisfied | Setup, configuration, run commands, test commands, and implementation assumptions are documented here. |
+| Actual development time | Mentioned | The actual development time was 2 days. |
+| AI disclosure | Satisfied | The assistance and review/testing scope are disclosed below. |
+| Incremental Git commits | Verified against local history (6 commits) | The visible history includes the initial commit, verification evidence, regression tests, README, and subsequent project updates. |
 
-### Assumptions
+## Known limitations
 
-- Candidate age is derived from date of birth using the current UTC date; supplied minimum and maximum ages are inclusive.
-- Date-only filter boundaries are interpreted as UTC calendar dates, with both ends of each range inclusive.
-- Gender, location, and education filters use exact values; location substring matching is not implemented.
-- Since tenant onboarding requirements are not defined, new registrations are assigned to `Tenancy:DefaultTenantId` (default `1`). The authenticated tenant claim, not a client-supplied tenant query parameter, controls search scope.
-- Migrations provision tenants but not candidate records. Demo records are optional and can be loaded with the script above.
-- The OpenAPI document is available only in the Development environment.
+- The in-memory API suite remains complementary to the isolated PostgreSQL integration test.
+- Tenant provisioning and tenant selection are not implemented.
+- The application currently uses short-lived JWT access tokens and does not implement a refresh-token workflow.
+- OpenAPI is available only in the Development environment.
+- Search filters use exact gender, location, and education values.
+- No Docker Compose setup is included.
+- The 1-million-record benchmark is the selected performance evidence; no 10-million-record benchmark was run.
 
-## 9. Technical Decisions and Trade-offs
+## Operational troubleshooting
 
-### 9.1 Backend
+| Symptom | Checks |
+|---|---|
+| PostgreSQL connection refused or timeout | Confirm the PostgreSQL service is running and that the configured host and port are reachable. Verify `ConnectionStrings:DefaultConnection` and credentials with `psql`. |
+| Database does not exist | Create `candidate_search_db` before running `dotnet ef database update`; EF migrations create the schema, not the database itself. |
+| Authentication failed for PostgreSQL user | Confirm the database username/password and PostgreSQL authentication configuration. Store the connection string in API User Secrets, not source-controlled settings. |
+| Migration or `dotnet ef` command fails | Restore the solution, verify the .NET 11 SDK and EF CLI are available, and confirm the API connection string points to the intended database. |
+| API returns 401 | Sign in again and send `Authorization: Bearer <token>`. Check token expiry, `Jwt:Issuer`, `Jwt:Audience`, and that the Base64 `Jwt:Key` is the same at token issuance and validation and decodes to at least 32 bytes. |
+| API startup fails because JWT settings are missing | Set `Jwt:Issuer`, `Jwt:Audience`, and `Jwt:Key` using the API project's User Secrets, then restart the API. |
+| Browser cannot reach the API | Check both processes and ports, `VITE_API_BASE_URL`, and that the frontend origin is included in `Cors:AllowedOrigins`. |
 
-ASP.NET Core Web API provides a structured approach to building HTTP endpoints and separating application responsibilities.
+## Technical decisions and future improvements
 
-It supports authentication, authorization, request handling, and integration with Entity Framework Core.
+The application uses a shared PostgreSQL database with tenant IDs on user and candidate rows. This keeps local deployment and migrations straightforward and avoids the operational overhead of a database per tenant. Search scope is derived from the authenticated JWT tenant claim, and the relational model uses tenant-aware relationships to prevent mismatched user/candidate tenant associations. This approach requires every tenant-sensitive query and future data-access path to preserve tenant scoping.
 
-### 9.2 Database
+Potential improvements:
 
-PostgreSQL provides relational data storage and supports filtering, sorting, and pagination at the database level.
+- Add tenant provisioning and a tenant-selection/onboarding workflow.
+- Add refresh tokens with rotation and revocation.
+- Add Docker Compose for repeatable local API, frontend, and PostgreSQL startup.
+- Expand PostgreSQL integration coverage for additional query combinations and failure cases.
+- Analyze production-like query plans and indexes as dataset size and workloads grow.
 
-Database-level query execution avoids loading the complete candidate dataset into application memory for every search.
+## Implementation assumptions
 
-### 9.3 Frontend
+- Candidate ages are derived from UTC date of birth using the current UTC date.
+- Minimum and maximum ages are inclusive.
+- Date filter boundaries are interpreted as inclusive UTC calendar dates.
+- Candidates with no last-login value remain eligible when no last-login filter is supplied.
+- Null last-login values are placed last when sorting.
+- Migrations provision tenants but do not create candidate profiles.
+- Demo candidate records are optional.
 
-React provides reusable UI components and state-based rendering for candidate search operations.
+## AI usage disclosure
 
-TypeScript helps maintain structured data handling between frontend components and API responses.
+AI assistance was used for development guidance, troubleshooting, debugging support, and documentation preparation. Application workflows, test results, benchmark evidence, PostgreSQL integration tests, and the Git history were independently reviewed. The diagnostic benchmark rerun recorded 0 search errors.
 
-### 9.4 Authentication
+## Repository
 
-JWT-based authentication provides stateless token-based access to protected API endpoints.
+GitHub: https://github.com/Sree20048/CandidateSearch
 
-Token validation includes signature, issuer, audience, and expiration checks.
-
-### 9.5 Multi-Tenancy
-
-Tenant scoping is based on the authenticated user's tenant identity.
-
-This approach prevents client-supplied tenant parameters from being treated as the authority for data access.
-
-The current implementation uses a configured default tenant during registration. A complete tenant provisioning workflow remains a possible improvement.
-
-### 9.6 Version Control
-
-Git and GitHub are used to maintain source code and provide repository-based project submission.
-
-## 10. Development Time
-
-Actual time spent on development: **1 day**.
-
-With more time, I would investigate the unreproduced initial benchmark errors and
-add PostgreSQL-backed integration coverage. I would then consider the optional
-refresh-token, debounced/URL-synced search, and Docker Compose work.
-
-## 11. Current Limitations and Future Improvements
-
-The following items remain or can be improved:
-
-1. **Initial benchmark errors:** The original benchmark reported 8 errors. Their root cause remains unknown because they were not reproduced in the diagnostic rerun.
-
-2. **Tenant provisioning:** Registration currently uses a configured default tenant. A user-facing tenant creation and selection workflow can be added.
-
-3. **PostgreSQL integration tests:** Expand automated testing to cover provider-specific PostgreSQL behaviour, database query execution, and additional edge cases.
-
-4. **Search test coverage:** Add further tests for combinations of filters, sorting, pagination boundaries, null values, and invalid inputs.
-
-5. **Performance improvements:** Analyse the 1-million-record benchmark and consider query-plan analysis, indexing improvements, and database tuning where appropriate.
-
-6. **Incremental Git history:** Continue maintaining meaningful commits as further development and verification are completed.
-
-## 12. Repository
-
-GitHub Repository:
-
-[https://github.com/Sree20048/CandidateSearch](https://github.com/Sree20048/CandidateSearch)
-
-Default branch:
-
-```text
-main
-```
-
-## 13. AI Usage Disclosure
-
-AI assistance was used for development guidance, troubleshooting, debugging
-support, and documentation preparation. I independently reviewed and tested the
-application workflows and examined the reported test and benchmark results. The
-API regression tests, frontend tests, lint checks, and production build were
-executed successfully as reported. Some areas, including PostgreSQL-specific
-integration testing and the root cause of the initial benchmark errors, remain
-subject to further verification.
-
-This README update was also AI-assisted; no application source code was changed
-as part of this documentation update.
-
-The reported test and benchmark results are based on the executions described in this README. The 1-million-record benchmark is the selected scale; no 10-million-record benchmark is planned.
-
----
-
-**Project:** CandidateSearch
-
-**Assessment:** Candidate Search Engineering Machine Test
-
-**Status:** Backend and frontend implemented in separate projects; API and frontend checks passed; 1-million-record benchmark and tenant isolation checks completed; initial benchmark errors were not reproduced but their cause is unknown; PostgreSQL-specific integration testing remains.
+Default branch: `main`

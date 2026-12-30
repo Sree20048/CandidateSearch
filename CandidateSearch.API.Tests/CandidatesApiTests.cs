@@ -1,3 +1,4 @@
+using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -53,6 +54,9 @@ public sealed class CandidatesApiTests : IAsyncLifetime
         using var loginDocument = await JsonDocument.ParseAsync(await login.Content.ReadAsStreamAsync());
         var token = loginDocument.RootElement.GetProperty("token").GetString();
         Assert.False(string.IsNullOrWhiteSpace(token));
+        var expiresIn = loginDocument.RootElement.GetProperty("expiresIn").GetInt32();
+        var jwt = new JwtSecurityTokenHandler().ReadJwtToken(token);
+        Assert.Equal(expiresIn, (int)(jwt.ValidTo - jwt.ValidFrom).TotalSeconds);
 
         client.DefaultRequestHeaders.Authorization =
             new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
