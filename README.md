@@ -150,6 +150,8 @@ Keep Terminal 2 open and browse to `http://localhost:5173`.
 
 Open a third terminal at the workspace parent (`...\New project`). Replace `<password>` below with your actual PostgreSQL password, without the angle brackets.
 
+On Windows, stop the API in Terminal 1 with `Ctrl+C` before running backend tests; a running `CandidateSearch.API.exe` can lock the build output.
+
 Set the PostgreSQL test connection and run the complete backend suite:
 
 ```powershell
@@ -332,6 +334,8 @@ cd .\CandidateSearch
 $env:CANDIDATESEARCH_TEST_POSTGRES_CONNECTION = "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=<password>"
 dotnet test .\CandidateSearch.API.Tests\CandidateSearch.API.Tests.csproj
 ```
+
+On Windows, stop any running API instance with `Ctrl+C` before the test command so MSBuild can update the API executable.
 
 The suite contains 5 tests covering registration/login, combined search behavior and tenant scoping, invalid pagination, authentication requirements, and real PostgreSQL filtering and tenant isolation.
 
