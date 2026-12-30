@@ -132,10 +132,10 @@ Keep Terminal 1 open while the API is running.
 
 #### Terminal 2 - Frontend
 
-Open another terminal at the repository root:
+Open another terminal. In this workspace, the terminal starts at `...\New project`, one level above the repository, so use `cd .\CandidateSearch\CandidateSearch.Web`. If your terminal is already at the repository root (`...\New project\CandidateSearch`), use `cd .\CandidateSearch.Web` instead.
 
 ```powershell
-cd .\CandidateSearch.Web
+cd .\CandidateSearch\CandidateSearch.Web
 npm install
 $env:VITE_API_BASE_URL = "http://localhost:5275"
 npm run dev -- --port 5173 --strictPort
