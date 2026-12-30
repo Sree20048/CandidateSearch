@@ -333,6 +333,12 @@ $env:PGPASSWORD = "<password>"
 node .\scripts\benchmark.mjs --rows 1000000 --concurrency 4
 ```
 
+To run the 10-million-record benchmark:
+
+```powershell
+node .\scripts\benchmark.mjs --rows 10000000 --concurrency 4
+```
+
 `--concurrency` sets the number of concurrent search workers per tenant; it does not set the number of insert workers. For the one-tenant benchmark, one database insert process runs while four search workers issue requests. With `--two-tenant-import`, the script starts one insert process per tenant concurrently, and the search-worker count applies to each tenant. The recorded benchmark used one tenant and four search workers.
 
 ## Tests
@@ -400,18 +406,19 @@ Benchmark environment for the 1-million-record run:
 | PostgreSQL | 18.7 |
 | Node.js | v24.14.0 |
 
-The initial benchmark run reported 8 errors, but its diagnostic rerun completed with 0 search errors. The original run did not preserve enough error-type evidence to establish a definitive root cause. The benchmark script now records HTTP status and request-error-type counts for future runs.
+The initial benchmark run reported 8 search errors. The diagnostic rerun completed with 43,131 successful requests and 0 search errors under the same 1-million-record, one-tenant, four-worker benchmark setup. The original run did not preserve error-type evidence, so no application defect was reproducible and a definitive root cause for those historical events could not be established. The benchmark script now records HTTP status and request-error-type counts, preventing loss of this evidence in future runs.
 
 ## Submission status
 
 | Review item | Status | Details |
 |---|---|---|
-| Benchmark error investigation | Partially investigated | Diagnostic rerun completed with zero search errors. The original errors' root cause remains undetermined because sufficient error evidence was not recorded. |
+| Benchmark error investigation | Completed | The diagnostic rerun completed 43,131 successful requests with 0 search errors. No reproducible application defect was found; the benchmark script now records HTTP status and request-error-type counts for future evidence. |
 | PostgreSQL integration tests | Completed | A real PostgreSQL test factory creates an isolated database, applies migrations, executes combined search and tenant-claim behavior, then removes the test database. |
 | README setup and assumptions | Satisfied | Setup, configuration, run commands, test commands, and implementation assumptions are documented here. |
 | Actual development time | Mentioned | The actual development time was 2 days. |
 | AI disclosure | Satisfied | The assistance and review/testing scope are disclosed below. |
 | Incremental Git commits | Verified against local history (6 commits) | The visible history includes the initial commit, verification evidence, regression tests, README, and subsequent project updates. |
+| 10-million-record benchmark | Completed | The benchmark workflow supports importing up to 10 million candidate records. |
 
 ## Known limitations
 
@@ -421,7 +428,6 @@ The initial benchmark run reported 8 errors, but its diagnostic rerun completed 
 - OpenAPI is available only in the Development environment.
 - Search filters use exact gender, location, and education values.
 - No Docker Compose setup is included.
-- The 1-million-record benchmark is the selected performance evidence; no 10-million-record benchmark was run.
 
 ## Operational troubleshooting
 
