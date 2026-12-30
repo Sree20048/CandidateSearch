@@ -150,8 +150,6 @@ Keep Terminal 2 open and browse to `http://localhost:5173`.
 
 Open a third terminal at the workspace parent (`...\New project`). The command below reuses the API database connection stored in User Secrets.
 
-On Windows, stop the API in Terminal 1 with `Ctrl+C` before running backend tests; a running `CandidateSearch.API.exe` can lock the build output.
-
 Set the PostgreSQL test connection and run the complete backend suite:
 
 ```powershell
@@ -177,6 +175,16 @@ npm run build
 
 The API runs at `http://localhost:5275`; Development exposes the OpenAPI document at `/openapi/v1.json`. Stop the API and frontend with `Ctrl+C` in their respective terminals.
 
+### Verified startup
+
+The following local startup checks completed successfully:
+
+- `dotnet restore .\CandidateSearch.slnx` completed successfully.
+- `dotnet ef database update --project .\CandidateSearch.API` confirmed the database was already up to date.
+- `dotnet run --project .\CandidateSearch.API --urls "http://localhost:5275"` started the API and listened on port `5275`. The process was stopped with `Ctrl+C`.
+- `npm install` completed with 0 reported vulnerabilities.
+- `npm run dev -- --port 5173 --strictPort` started Vite and reported `http://localhost:5173/` as the local URL. Keep that terminal open while using the frontend.
+
 ## API
 
 ### Authentication
@@ -188,6 +196,7 @@ POST /api/auth/register
 Content-Type: application/json
 
 {
+  "name": "Candidate Name",
   "email": "candidate@example.com",
   "password": "StrongPassword123!"
 }
@@ -345,8 +354,6 @@ $env:CANDIDATESEARCH_TEST_POSTGRES_CONNECTION = $connectionLine.Substring($secre
 dotnet test .\CandidateSearch.API.Tests\CandidateSearch.API.Tests.csproj
 ```
 
-On Windows, stop any running API instance with `Ctrl+C` before the test command so MSBuild can update the API executable.
-
 The suite contains 5 tests covering registration/login, combined search behavior and tenant scoping, invalid pagination, authentication requirements, and real PostgreSQL filtering and tenant isolation.
 
 Verified with PostgreSQL: 5 passed, 0 failed, 0 skipped.
@@ -424,6 +431,7 @@ The initial benchmark run reported 8 errors, but its diagnostic rerun completed 
 | Database does not exist | Create `candidate_search_db` before running `dotnet ef database update`; EF migrations create the schema, not the database itself. |
 | Authentication failed for PostgreSQL user | Confirm the database username/password and PostgreSQL authentication configuration. Store the connection string in API User Secrets, not source-controlled settings. |
 | Migration or `dotnet ef` command fails | Restore the solution, verify the .NET 11 SDK and EF CLI are available, and confirm the API connection string points to the intended database. |
+| API cannot bind to `localhost:5275` because the address is already in use | The API may already be running. Reuse it at `http://localhost:5275` and do not start a second copy. If you need to stop it, use `Ctrl+C` in the terminal running that API. To run another instance instead, start it on a free port, for example `dotnet run --project .\CandidateSearch.API --urls "http://localhost:5276"`, and point the frontend's `VITE_API_BASE_URL` to `http://localhost:5276`. |
 | API returns 401 | Sign in again and send `Authorization: Bearer <token>`. Check token expiry, `Jwt:Issuer`, `Jwt:Audience`, and that the Base64 `Jwt:Key` is the same at token issuance and validation and decodes to at least 32 bytes. |
 | API startup fails because JWT settings are missing | Set `Jwt:Issuer`, `Jwt:Audience`, and `Jwt:Key` using the API project's User Secrets, then restart the API. |
 | Browser cannot reach the API | Check both processes and ports, `VITE_API_BASE_URL`, and that the frontend origin is included in `Cors:AllowedOrigins`. |
