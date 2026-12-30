@@ -122,7 +122,10 @@ If a new terminal opens at the workspace parent (`...\New project`), first run `
 
 #### Terminal 1 - Backend
 
+Open a terminal at the workspace parent (`...\New project`):
+
 ```powershell
+cd .\CandidateSearch
 dotnet restore .\CandidateSearch.slnx
 dotnet ef database update --project .\CandidateSearch.API
 dotnet run --project .\CandidateSearch.API --urls "http://localhost:5275"
@@ -145,11 +148,12 @@ Keep Terminal 2 open and browse to `http://localhost:5173`.
 
 #### Terminal 3 - Tests
 
-Open a third terminal at the repository root.
+Open a third terminal at the workspace parent (`...\New project`). Replace `<password>` below with your actual PostgreSQL password, without the angle brackets.
 
 Set the PostgreSQL test connection and run the complete backend suite:
 
 ```powershell
+cd .\CandidateSearch
 $env:CANDIDATESEARCH_TEST_POSTGRES_CONNECTION = "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=<password>"
 dotnet test .\CandidateSearch.API.Tests\CandidateSearch.API.Tests.csproj
 ```
@@ -321,9 +325,10 @@ node .\scripts\benchmark.mjs --rows 1000000 --concurrency 4
 
 The API test project contains both EF Core in-memory tests and an isolated PostgreSQL integration test:
 
-The test creates and migrates an isolated database, then removes it after the run. Set `CANDIDATESEARCH_TEST_POSTGRES_CONNECTION` to a PostgreSQL server connection string:
+The test creates and migrates an isolated database, then removes it after the run. From the workspace parent (`...\New project`), replace `<password>` with your actual PostgreSQL password, without the angle brackets:
 
 ```powershell
+cd .\CandidateSearch
 $env:CANDIDATESEARCH_TEST_POSTGRES_CONNECTION = "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=<password>"
 dotnet test .\CandidateSearch.API.Tests\CandidateSearch.API.Tests.csproj
 ```
