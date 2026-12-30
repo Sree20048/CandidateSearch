@@ -148,7 +148,7 @@ Keep Terminal 2 open and browse to `http://localhost:5173`.
 
 #### Terminal 3 - Tests
 
-Open a third terminal at the workspace parent (`...\New project`). Replace `<password>` below with your actual PostgreSQL password, without the angle brackets.
+Open a third terminal at the workspace parent (`...\New project`). The command below reuses the API database connection stored in User Secrets.
 
 On Windows, stop the API in Terminal 1 with `Ctrl+C` before running backend tests; a running `CandidateSearch.API.exe` can lock the build output.
 
@@ -156,7 +156,12 @@ Set the PostgreSQL test connection and run the complete backend suite:
 
 ```powershell
 cd .\CandidateSearch
-$env:CANDIDATESEARCH_TEST_POSTGRES_CONNECTION = "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=<password>"
+$secretPrefix = "ConnectionStrings:DefaultConnection = "
+$secretLines = dotnet user-secrets list --project .\CandidateSearch.API
+if ($LASTEXITCODE -ne 0) { throw "Could not read API User Secrets." }
+$connectionLine = $secretLines | Where-Object { $_.StartsWith($secretPrefix) } | Select-Object -First 1
+if (-not $connectionLine) { throw "Configure ConnectionStrings:DefaultConnection in API User Secrets first." }
+$env:CANDIDATESEARCH_TEST_POSTGRES_CONNECTION = $connectionLine.Substring($secretPrefix.Length)
 dotnet test .\CandidateSearch.API.Tests\CandidateSearch.API.Tests.csproj
 ```
 
@@ -327,11 +332,16 @@ node .\scripts\benchmark.mjs --rows 1000000 --concurrency 4
 
 The API test project contains both EF Core in-memory tests and an isolated PostgreSQL integration test:
 
-The test creates and migrates an isolated database, then removes it after the run. From the workspace parent (`...\New project`), replace `<password>` with your actual PostgreSQL password, without the angle brackets:
+The test creates and migrates an isolated database using the API connection stored in User Secrets, then removes the test database after the run. From the workspace parent (`...\New project`), run:
 
 ```powershell
 cd .\CandidateSearch
-$env:CANDIDATESEARCH_TEST_POSTGRES_CONNECTION = "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=<password>"
+$secretPrefix = "ConnectionStrings:DefaultConnection = "
+$secretLines = dotnet user-secrets list --project .\CandidateSearch.API
+if ($LASTEXITCODE -ne 0) { throw "Could not read API User Secrets." }
+$connectionLine = $secretLines | Where-Object { $_.StartsWith($secretPrefix) } | Select-Object -First 1
+if (-not $connectionLine) { throw "Configure ConnectionStrings:DefaultConnection in API User Secrets first." }
+$env:CANDIDATESEARCH_TEST_POSTGRES_CONNECTION = $connectionLine.Substring($secretPrefix.Length)
 dotnet test .\CandidateSearch.API.Tests\CandidateSearch.API.Tests.csproj
 ```
 
